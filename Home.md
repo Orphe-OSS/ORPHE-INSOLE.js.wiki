@@ -39,4 +39,30 @@ ORPHE-INSOLE.jsでは、[ORPHE-CORE.js](https://github.com/Orphe-OSS/ORPHE-CORE.
 必ずプログラムでは上記の手順で初期から接続までを実施するようにして下さい。もしあなたが2つのinsoleを同時に接続する場合は Orphe()のコンストラクタ引数を0,1として分けて下さい。
 
 ### コールバック関数
-コールバック関数を利用して様々な値を取得することができます。INSOLEから送信されてくるデータはデフォルトでは
+コールバック関数を利用して様々な値を取得することができます。INSOLEから送信されてくるデータはデフォルトではジャイロ、加速度、圧力、クオータニオン情報で、100Hzのサンプリングレートです。デフォルト設定で利用できるコールバック関数は以下の通りです。なお、それぞれの関数引数にはセンサの値の他に、timestamp（センサ値を取得した時間）, serial_number（データ番号）, packet_number（一つのデータの中の何番目か）の値も参照可能です。
+```
+  gotQuat({w,x,y,z});
+  gotEuler({x,y,z});
+  gotAcc({x,y,z});
+  gotGyro({x,y,z});
+  gotConvertedAcc({x,y,z});
+  gotConvertedGyro({x,y,z});
+  gotPress({values[6]});
+```
+
+## 圧力センサー値の取得
+ORPHE INSOLEでの特徴的なデータの一つとして、インソール上に配置された圧力センサの値があります。すでに最初のサンプルではその値を取得できていますが、具体的な値へのアクセス方法を紹介します。
+
+`gotPress({values[6]})` となっており、連想配列の中にあるvalues配列に具体的なデータが含まれています。以下のようにコールバック関数を定義を行い、各値にアクセスすることができます。
+```
+insole.gotPress = function(press){
+  for( let v of press.values ){
+    console.log(v);
+  }
+  /* 伝統的な記法の場合
+  for( let i = 0; i < 6; i++ ){
+    console.log(press.values[i]);
+  }
+  */
+}
+```
